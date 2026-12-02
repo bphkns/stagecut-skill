@@ -1,0 +1,22 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "dev.stagecut/launch-film",
+  "title": "Stagecut Launch Film MCP",
+  "description": "Compile 25-33s beat-locked SaaS launch videos (1080p/4K60, -14 LUFS) from live URLs, logged-in apps, or localhost screenshots, with live UI motion clips, optional AI voiceover, automated QA + refunds, hosted share pages, and x402 USDC billing.",
+  "version": "1.0.0",
+  "websiteUrl": "https://stagecut.dev",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.stagecut.dev",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Bearer sc_live_... API key minted at https://app.stagecut.dev/agent",
+          "isRequired": true,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,105 @@
+name: Stagecut Launch Film
+
+on:
+  pull_request:
+    types: [labeled]
+  workflow_dispatch:
+    inputs:
+      product_url:
+        description: "Preview or production URL to capture"
+        required: true
+      prompt:
+        description: "Creative brief describing the release"
+        required: false
+      voiceover:
+        description: "Include AI voiceover"
+        type: boolean
+        default: false
+
+jobs:
+  launch-film:
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'launch-film'
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Capture, render, and publish launch film
+        id: render
+        env:
+          STAGECUT_API_KEY: ${{ secrets.STAGECUT_API_KEY }}
+          STAGECUT_MCP_URL: ${{ vars.STAGECUT_MCP_URL || 'https://mcp.stagecut.dev' }}
+          PRODUCT_URL: ${{ inputs.product_url || vars.PREVIEW_URL }}
+          FILM_TITLE: ${{ github.event.pull_request.title || github.event.repository.name }}
+          FILM_PROMPT: ${{ inputs.prompt || github.event.pull_request.body || 'Highlight the live product workflow and key capabilities.' }}
+          VOICEOVER: ${{ inputs.voiceover || 'false' }}
+        run: |
+          node --input-type=module <<'EOF'
+          import { appendFileSync } from "node:fs";
+          const url = process.env.STAGECUT_MCP_URL;
+          const key = process.env.STAGECUT_API_KEY;
+          const productUrl = process.env.PRODUCT_URL;
+          if (!key || !productUrl) throw new Error("STAGECUT_API_KEY and PRODUCT_URL are required");
+          let id = 1;
+          const rpc = async (method, params) => {
+            const res = await fetch(url, {
+              method: "POST",
+              headers: {
+                authorization: `Bearer ${key}`,
+                "content-type": "application/json",
+                accept: "application/json, text/event-stream",
+                "mcp-protocol-version": "2026-07-28",
+              },
+              body: JSON.stringify({ jsonrpc: "2.0", id: id++, method, params }),
+            });
+            const text = await res.text();
+            const line = text.startsWith("data:") ? text.split("\n").find((l) => l.startsWith("data:"))?.slice(5) : text;
+            const json = JSON.parse(line || "{}");
+            if (json.error) throw new Error(json.error.message);
+            return json.result;
+          };
+          const call = async (name, args) => {
+            const res = await rpc("tools/call", { name, arguments: args });
+            const data = res.structuredContent ?? JSON.parse(res.content?.[0]?.text ?? "{}");
+            if (res.isError) throw new Error(`${name}: ${data.message || JSON.stringify(data)}`);
+            return data;
+          };
+          await rpc("initialize", { protocolVersion: "2026-07-28", capabilities: {}, clientInfo: { name: "stagecut-gha", version: "1.0.0" } });
+          const voiceover = process.env.VOICEOVER === "true";
+          const { id: filmId } = await call("stagecut_create_film", {
+            title: (process.env.FILM_TITLE || "Launch Film").slice(0, 120),
+            productUrl,
+            tier: "standard",
+            aspect: "16:9",
+            bpm: 124,
+            voiceover,
+          });
+          await call("stagecut_capture_film", { filmId, productUrl });
+          await call("stagecut_draft_storyboard", { filmId, prompt: (process.env.FILM_PROMPT || "").slice(0, 1800), voiceover });
+          const { taskId } = await call("stagecut_render_launch_film", { filmId, approved: true });
+          for (let i = 0; i < 60; i++) {
+            await new Promise((r) => setTimeout(r, 5000));
+            const t = await call("stagecut_get_task", { taskId });
+            console.log(`Render ${t.status} (${t.progressPct}%)`);
+            if (t.status === "completed") break;
+            if (t.status === "failed" || t.status === "cancelled") throw new Error(t.message || t.status);
+          }
+          const { shareUrl } = await call("stagecut_share_film", { filmId, shared: true });
+          console.log(`Watch URL: ${shareUrl}`);
+          if (process.env.GITHUB_OUTPUT && shareUrl) appendFileSync(process.env.GITHUB_OUTPUT, `share_url=${shareUrl}\n`);
+          EOF
+      - name: Comment watch link on PR
+        if: github.event_name == 'pull_request' && steps.render.outputs.share_url != ''
+        uses: actions/github-script@v7
+        with:
+          script: |
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body: `### Launch film ready\n\nWatch & embed: ${process.env.SHARE_URL}\n\n_Generated automatically via [Stagecut MCP](https://stagecut.dev)._`,
+            });
+        env:
+          SHARE_URL: ${{ steps.render.outputs.share_url }}

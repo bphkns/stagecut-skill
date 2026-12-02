@@ -1,8 +1,11 @@
 # Stagecut Skill & Remote MCP Kit
 
-Build, edit, render, and share 25–33s beat-locked software launch films (1080p/30fps or 4K/60fps, −14 LUFS) directly from **Claude Code**, **Cursor**, **Codex**, **Windsurf**, or **GitHub Actions** using [Stagecut](https://stagecut.dev) Remote MCP (`https://mcp.stagecut.dev`).
+[![Stagecut MCP connector](https://glama.ai/mcp/connectors/dev.stagecut/launch-film/badges/score.svg)](https://glama.ai/mcp/connectors/dev.stagecut/launch-film)
+
+Build, edit, render, and share 25–33s beat-locked software launch films (1080p/30fps or 4K/60fps, −14 LUFS) directly from **Claude Code**, **Cursor**, **Codex**, **Windsurf**, **Gemini**, **ChatGPT**, or **GitHub Actions** using [Stagecut](https://stagecut.dev) Remote MCP (`https://mcp.stagecut.dev`).
 
 - **No AI API keys needed** — storyboarding, live Chromium UI clips, vision QA, optional AI voiceover, and cloud rendering are included from **$15** (1 credit) or **$50** (5 credits).
+- **OAuth 2.1 + spend caps** — connect with one-click OAuth 2.1 (PKCE `S256` + RFC 7591 DCR) or scoped Bearer tokens (`sc_live_...`) with daily/per-film credit caps.
 - **13-point automated QA + auto-refund** — failed or QA-blocked renders never burn credits.
 - **Opt-in hosted watch pages** — `https://watch.stagecut.dev/f/<slug>` with X/Slack/Product Hunt OG cards and `<iframe>` embed.
 

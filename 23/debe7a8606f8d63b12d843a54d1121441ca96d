@@ -1,0 +1,24 @@
+LICENSE
+  h_8e6a658fb6004e 1-21
+README.md
+  h_8e6a658fb6004e 1-59
+SKILL.md
+  h_8e6a658fb6004e 1-28
+github-action/launch-film.yml
+  h_8e6a658fb6004e 1-105
+server.json
+  h_8e6a658fb6004e 1-22
+skills/stagecut-launch-film/SKILL.md
+  h_8e6a658fb6004e 1-28
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "23debe7a8606f8d63b12d843a54d1121441ca96d",
+  "prompts": {},
+  "humans": {
+    "h_8e6a658fb6004e": {
+      "author": "Bikash Phukan <bphkns@gmail.com>"
+    }
+  }
+}

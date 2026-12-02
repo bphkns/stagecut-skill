@@ -1,0 +1,14 @@
+README.md
+  h_8e6a658fb6004e 3-5,8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b3c56d8802d8c53b05ba1c2a37c95816a824654f",
+  "prompts": {},
+  "humans": {
+    "h_8e6a658fb6004e": {
+      "author": "Bikash Phukan <bphkns@gmail.com>"
+    }
+  }
+}
